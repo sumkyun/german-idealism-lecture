@@ -302,7 +302,7 @@ let rate=1,tok=0;
 // captions: split a sentence into short one-line chunks, shown in proportion to the sentence's audio span
 const MAXC=24;
 function chunks(t){
- let hl=false;const words=[[]];for(const ch of String(t)){if(ch=='*'){hl=!hl;continue}if(ch==' '){if(words.at(-1).length)words.push([]);continue}words.at(-1).push([ch,hl])}
+ let hl=false;const words=[[]];for(const ch of String(t).replaceAll('A = A','A\u00a0=\u00a0A')){if(ch=='*'){hl=!hl;continue}if(ch==' '){if(words.at(-1).length)words.push([]);continue}words.at(-1).push([ch,hl])}
  const W=words.filter(w=>w.length),txt=w=>w.map(x=>x[0]).join(''),n=W.length;
  const good=w=>{const t=txt(w).replace(/['"‘’“”)]+$/,'');return /[,，:]$/.test(t)?-40:/[.?!…]$/.test(t)?-40:/(고|서|면|데|니까|지만|는데|면서|려면|도록|거든|라서|며|듯이|자면|든)$/.test(t)?-18:/(은|는|이|가|을|를|에|에서|으로|로|와|과|도|만|랑|한테|에게|부터|까지|처럼|보다)$/.test(t)?-7:0};
  const bad=(a,b)=>{const x=txt(a),y=txt(b);return (/^(그|이|저|바로|이런|그런|저런|더|좀|안|못|딱|한|두|세|네|각|그냥|아주|진짜|정말|이걸|그걸|무슨|어떤|모든|이건|그건)$/.test(x)||x.length<=1?45:0)+(/^(수|것|거|건|게|걸|줄|때|적|데|뿐|만큼|대로|듯|지|채|척|체|중)([^가-힣]|$|이|을|가|도|은|는|이야|야|다|에|으로|로)/.test(y)?40:0)};
@@ -390,7 +390,7 @@ function renderNav(){
 }
 nav.onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const V=VID.find(x=>x.id==b.dataset.v);if(V!==L){location.hash='l'+V.id;load()}pending=chT(V,V.ch[b.dataset.i]);if(audio.src)seekT(pending),pending=null;$('#screen').scrollIntoView({block:'nearest',behavior:'smooth'})};
 const blobs=new Map();let pending=null;
-function fetchAudio(V){if(blobs.has(V.id))return blobs.get(V.id);
+function fetchAudio(V){if(location.protocol==='file:'||V.T.src.startsWith('data:'))return Promise.resolve(V.T.src);if(blobs.has(V.id))return blobs.get(V.id);
  const pr=(async()=>{try{const r=await fetch(V.T.src);if(!r.ok||!r.body)throw 0;const n=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let g=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);g+=value.length;if(L===V)loading(g,n)}
   return URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}))}catch(e){return V.T.src}})();
