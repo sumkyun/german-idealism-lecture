@@ -359,12 +359,12 @@ function pause(){audio.pause()}
 function seekT(t){if(!L.T)return;t=Math.max(0,Math.min(t,L.T.dur-.1));if(quizOpen){quizOpen=false;ov.className='';ov.innerHTML='';if(!audio.ended)bigPlay()}audio.currentTime=t;jump(idxAt(t));upd()}
 const skip=d=>seekT(audio.currentTime+d);
 // YouTube-style taps: single tap = play/pause, double tap left/right = -/+10s (more taps keep adding)
-function fx(side,html){const f=$('#tapfx');f.style.left=side<0?'18%':side>0?'82%':'50%';f.innerHTML=html;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function tapFx(side,html){const f=$('#tapfx');f.style.left=side<0?'18%':side>0?'82%':'50%';f.innerHTML=html;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 let tapT=null,lastTap=0,lastSide=0,streak=0;
 $('#stage').addEventListener('click',e=>{
  if(!L||e.target.closest('button,a,select,.qz')||(ov.classList.contains('on')&&!ov.querySelector('.bigplay')))return;
- const r=$('#stage').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,side=x<.38?-1:x>.62?1:0,now=Date.now(),toggle=()=>{tapT=null;const was=audio.paused;was?play():pause();fx(0,was?'▶':'❚❚')};
- if(side&&side===lastSide&&now-lastTap<(streak?900:400)){clearTimeout(tapT);tapT=null;lastTap=now;if(!audio.src)return;streak++;skip(10*side);fx(side,(side<0?'◀◀':'▶▶')+'<br>'+streak*10+'초');return}
+ const r=$('#stage').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,side=x<.38?-1:x>.62?1:0,now=Date.now(),toggle=()=>{tapT=null;const was=audio.paused;was?play():pause();tapFx(0,was?'▶':'❚❚')};
+ if(side&&side===lastSide&&now-lastTap<(streak?900:400)){clearTimeout(tapT);tapT=null;lastTap=now;if(!audio.src)return;streak++;skip(10*side);tapFx(side,(side<0?'◀◀':'▶▶')+'<br>'+streak*10+'초');return}
  lastTap=now;lastSide=side;streak=0;clearTimeout(tapT);if(side)tapT=setTimeout(toggle,300);else toggle();
 });
 function bigPlay(){ov.innerHTML='<div style="text-align:center"><button class="bigplay" aria-label="재생">▶</button><p id="ld" style="color:#fff;font:600 1.8cqw Noto Sans KR;margin-top:1.5cqw"></p></div>';ov.className='on';ov.querySelector('button').onclick=play;loading()}
